@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stampli · Exception Resolution Agent — Prototype</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.11.0/tabler-icons.min.css">
+<style>
+  :root{
+    --purple:#5B3FD6; --purple-soft:#EFEBFB; --purple-line:#F6F3FD;
+    --ink:#1c1c28; --muted:#6b6b78; --faint:#9a9aa8; --line:#ececf2;
+    --green:#1d7a54; --green-soft:#E4F5EC; --amber:#8a5a00; --amber-soft:#FdF0D8;
+    --red:#C0392B; --grad:linear-gradient(120deg,#2B6CE5,#5B3FD6 55%,#D6459B);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f4f4f8;color:var(--ink);-webkit-font-smoothing:antialiased;padding:24px 16px 60px;}
+  .wrap{max-width:900px;margin:0 auto;}
+  .topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
+  .logo{width:28px;height:28px;border-radius:7px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600;}
+  .wordmark{font-size:18px;font-weight:600;letter-spacing:-0.01em;}
+  .subtitle{font-size:13px;color:var(--muted);margin:0 0 22px 38px;}
+  .card{background:#fff;border:0.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+
+  /* ---- Inbox ---- */
+  .inbox-head{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:0.5px solid var(--line);flex-wrap:wrap;}
+  .inbox-head .mini{width:22px;height:22px;border-radius:6px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;}
+  .inbox-title{font-size:13px;font-weight:600;}
+  .inbox-who{font-size:11.5px;color:var(--muted);}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);}
+  .stat{background:#fff;padding:11px 14px;}
+  .stat .n{font-size:19px;font-weight:600;}
+  .stat .l{font-size:10px;color:var(--muted);line-height:1.35;}
+  .thead,.trow{display:grid;grid-template-columns:1.5fr 1fr 1.25fr 0.8fr 34px;gap:10px;align-items:center;}
+  .thead{padding:9px 16px;border-bottom:0.5px solid var(--line);font-size:9.5px;color:var(--faint);text-transform:uppercase;letter-spacing:0.03em;}
+  .trow{padding:11px 16px;border-bottom:0.5px solid var(--line);cursor:pointer;transition:background .1s;}
+  .trow:last-child{border-bottom:none;}
+  .trow:hover{background:#faf9fd;}
+  .trow.sel{background:var(--purple-line);}
+  .v-name{font-size:11.5px;font-weight:500;}
+  .v-sub{font-size:10px;color:var(--faint);}
+  .badge{font-size:10px;padding:2px 8px;border-radius:6px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap;}
+  .b-green{color:var(--green);background:var(--green-soft);}
+  .b-purple{color:var(--purple);background:var(--purple-soft);}
+  .b-amber{color:var(--amber);background:var(--amber-soft);}
+  .exc{font-size:11px;color:var(--muted);}
+  .conf{font-size:11px;font-weight:500;}
+  .chev{color:#c0c0cc;font-size:15px;text-align:right;}
+
+  /* ---- Controls ---- */
+  .controls{background:#fff;border:0.5px solid var(--line);border-radius:12px;padding:15px 17px;margin-bottom:16px;}
+  .controls-head{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:4px;}
+  .controls-sub{font-size:11.5px;color:var(--muted);line-height:1.5;margin-bottom:13px;}
+  .slider-row{display:flex;align-items:center;gap:14px;}
+  .slider-row label{font-size:12px;color:var(--muted);flex:0 0 auto;}
+  input[type=range]{flex:1;accent-color:var(--purple);height:4px;}
+  .thresh-val{flex:0 0 48px;text-align:right;font-size:14px;font-weight:600;color:var(--purple);}
+  .thresh-note{font-size:11px;color:var(--faint);margin-top:9px;line-height:1.5;}
+
+  /* ---- Detail ---- */
+  .crumb{display:flex;align-items:center;gap:10px;padding:11px 16px;border-bottom:0.5px solid var(--line);flex-wrap:wrap;}
+  .crumb .mini{width:22px;height:22px;border-radius:6px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:600;}
+  .crumb .back{font-size:11.5px;color:var(--purple);cursor:pointer;display:inline-flex;align-items:center;gap:4px;}
+  .crumb .c2{font-size:12px;font-weight:600;}
+  .pill{margin-left:auto;font-size:11px;padding:3px 9px;border-radius:6px;}
+  .banner{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:0.5px solid var(--line);font-size:12px;}
+  .body{display:grid;grid-template-columns:1fr 1.15fr;}
+  @media(max-width:640px){.body{grid-template-columns:1fr;}}
+  .left{padding:16px;border-right:0.5px solid var(--line);}
+  @media(max-width:640px){.left{border-right:none;border-bottom:0.5px solid var(--line);}}
+  .right{padding:16px;display:flex;flex-direction:column;gap:10px;min-height:360px;}
+  .doc{border:0.5px solid var(--line);border-radius:8px;padding:14px;background:#faf9fd;}
+  .doc-head{display:flex;justify-content:space-between;margin-bottom:10px;}
+  .doc-head b{font-size:12px;} .doc-head span{font-size:11px;color:var(--faint);}
+  .doc-line{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);padding:2px 0;}
+  .doc-tot{border-top:0.5px solid var(--line);padding-top:6px;margin-top:6px;} .doc-tot b{color:var(--ink);}
+  .doc-line input{width:78px;font-size:11px;padding:2px 5px;border:0.5px solid var(--purple);border-radius:4px;text-align:right;}
+  .erp{margin-top:10px;font-size:10.5px;color:var(--faint);}
+  .agent-head{display:flex;align-items:center;gap:7px;}
+  .agent-head .b{width:20px;height:20px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:600;}
+  .agent-head .name{font-size:12px;font-weight:600;}
+  .agent-status{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:6px;}
+  .step{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:11.5px;color:var(--muted);border-top:0.5px solid var(--line);}
+  .step:first-child{border-top:none;} .step i{flex:0 0 16px;}
+  .msg{border-radius:8px;padding:10px 11px;font-size:11px;line-height:1.5;}
+  .msg-purple{background:var(--purple-soft);color:var(--purple);}
+  .msg-plain{background:#faf9fd;color:var(--muted);}
+  .msg-label{font-size:10.5px;margin-bottom:5px;display:flex;align-items:center;gap:5px;}
+  .propose{background:#fff;border:1.5px solid var(--purple);border-radius:8px;padding:10px 11px;}
+  .propose-h{font-size:10.5px;font-weight:600;margin-bottom:6px;}
+  .propose-b{font-size:11px;color:var(--muted);line-height:1.6;}
+  .g{color:var(--green);font-weight:600;}
+  .escalate{background:var(--amber-soft);border-radius:8px;padding:11px;}
+  .escalate-h{font-size:11px;font-weight:600;color:var(--amber);margin-bottom:4px;display:flex;align-items:center;gap:6px;}
+  .escalate-b{font-size:11px;color:var(--amber);line-height:1.5;}
+  .role-note{font-size:10px;color:var(--faint);display:flex;align-items:center;gap:5px;}
+  .actions{display:flex;gap:8px;margin-top:auto;}
+  .btn{border-radius:6px;padding:9px 12px;font-size:12px;font-weight:600;cursor:pointer;border:0.5px solid #d0d0da;background:#fff;color:var(--ink);transition:transform .08s;}
+  .btn:active{transform:scale(.98);}
+  .btn-primary{flex:1;background:var(--purple);color:#fff;border:none;}
+  .btn-ghost{flex:0 0 auto;}
+  .empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:11px;height:100%;color:var(--faint);text-align:center;padding:30px 20px;}
+  .empty i{font-size:30px;color:var(--purple);opacity:.6;}
+  .empty p{font-size:12.5px;margin:0;line-height:1.5;max-width:250px;}
+  .foot{margin-top:22px;font-size:11px;color:var(--faint);text-align:center;line-height:1.6;}
+  .reason{background:#faf9fd;border-radius:8px;padding:10px;}
+  .reason textarea{width:100%;border:0.5px solid var(--line);border-radius:6px;padding:7px;font-size:11px;font-family:inherit;resize:vertical;min-height:52px;}
+  .reason-opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+  .chip{font-size:10.5px;padding:4px 9px;border:0.5px solid var(--line);border-radius:20px;cursor:pointer;background:#fff;color:var(--muted);}
+  .chip:hover{border-color:var(--purple);color:var(--purple);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><div class="logo">S</div><div class="wordmark">stampli</div></div>
+  <p class="subtitle">Exception Resolution Agent — interactive prototype · Freydie Sinai</p>
+
+  <!-- AUTONOMY CONTROL -->
+  <div class="controls">
+    <div class="controls-head"><i class="ti ti-adjustments-alt" style="color:#5B3FD6;"></i> Billy's confidence bar</div>
+    <div class="controls-sub">This is the confidence Billy must clear before acting on its own. Raise it for more caution — Billy resolves fewer and hands more to you. Lower it to let Billy handle more. Watch the inbox update as you drag.</div>
+    <div class="slider-row"><label>Confidence bar</label><input type="range" id="thresh" min="50" max="98" value="80" step="1"><span class="thresh-val" id="tval">80%</span></div>
+    <div class="thresh-note" id="tnote"></div>
+  </div>
+
+  <!-- INBOX -->
+  <div class="card" id="inboxCard">
+    <div class="inbox-head">
+      <div class="mini">S</div>
+      <span class="inbox-title">My invoices</span>
+      <span class="inbox-who">· Priya N. · AP clerk · Ridgeline &amp; 3 entities</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="n" id="s-total">6</div><div class="l">waiting on me</div></div>
+      <div class="stat"><div class="n" id="s-billy" style="color:var(--green);">0</div><div class="l">resolved by Billy</div></div>
+      <div class="stat"><div class="n" id="s-need" style="color:var(--amber);">0</div><div class="l">need me directly</div></div>
+      <div class="stat"><div class="n" id="s-rec" style="color:var(--purple);">$0</div><div class="l">recovered by Billy</div></div>
+    </div>
+    <div class="thead"><span>Vendor · invoice</span><span>Exception</span><span>Status</span><span>Confidence</span><span></span></div>
+    <div id="rows"></div>
+  </div>
+
+  <!-- DETAIL -->
+  <div class="card" id="detailCard" style="display:none;">
+    <div class="crumb">
+      <div class="mini">S</div>
+      <span class="back" onclick="closeDetail()"><i class="ti ti-arrow-left"></i> My invoices</span>
+      <span class="c2" id="d-title"></span>
+      <span class="pill" id="d-pill"></span>
+    </div>
+    <div class="banner" id="d-banner"><i class="ti ti-alert-triangle" style="font-size:15px;"></i><span id="d-btext"></span></div>
+    <div class="body">
+      <div class="left">
+        <div class="doc" id="d-doc"></div>
+        <div class="erp"><i class="ti ti-plug-connected"></i> Coded to GL 5010 · Cost center OPS · synced to NetSuite</div>
+      </div>
+      <div class="right" id="d-panel"></div>
+    </div>
+  </div>
+
+  <p class="foot">Interactive prototype for the Stampli AI-Native Product Builder assessment.<br>Colors and marks evoke Stampli's brand for illustration; not an official Stampli asset. Figures are illustrative.</p>
+</div>
+
+<script>
+// ---- Data: the clerk's waiting invoices ----
+var INV = [
+  {id:'INV-40871', vendor:'Ridgeline Supply Co.', exc:'Price variance', conf:96, recovered:2400, orig:13300, corrected:10900, po:'PO-2214', owner:'M. Alvarez, Ops', scenario:'resolve', stage:0},
+  {id:'INV-3310',  vendor:'Delta Parts',          exc:'Duplicate check',conf:99, recovered:5100, orig:5100,  corrected:0,     po:'PO-1180', owner:'M. Alvarez, Ops', scenario:'resolve', stage:0},
+  {id:'INV-8801',  vendor:'Coastal Steel',        exc:'Qty mismatch',   conf:91, recovered:740,  orig:8940,  corrected:8200,  po:'PO-3021', owner:'J. Park, Facilities', scenario:'resolve', stage:0},
+  {id:'INV-7745',  vendor:'Vertex Industrial',    exc:'Price variance', conf:62, recovered:0,    orig:6300,  corrected:0,     po:'PO-2980', scenario:'nocontract', stage:0},
+  {id:'INV-5540',  vendor:'Northgate Metals',     exc:'Bank detail change', conf:0, recovered:0, orig:4200, corrected:0,      po:'—',       scenario:'fraud', stage:0},
+  {id:'INV-6612',  vendor:'Apex Logistics',       exc:'Missing PO',     conf:88, recovered:0,    orig:2100,  corrected:2100,  po:'PO-4410', owner:'R. Singh, Logistics', scenario:'resolve', stage:0}
+];
+
+var thresh=document.getElementById('thresh'), tval=document.getElementById('tval'), tnote=document.getElementById('tnote');
+var rowsEl=document.getElementById('rows');
+var current=null;
+
+function classify(inv, t){
+  if(inv.scenario==='fraud') return 'fraud';        // always human
+  if(inv.conf>=t) return 'resolved';                 // Billy resolves
+  return 'needs';                                     // handed off
+}
+
+function updateInbox(){
+  var t=parseInt(thresh.value,10);
+  var billy=0, need=0, rec=0, html2='';
+  INV.forEach(function(inv,i){
+    var cls=classify(inv,t);
+    var statusHtml, confHtml, badgeCls;
+    // Stage-aware status for resolvable invoices that have progressed
+    if(cls==='resolved'){
+      billy++;
+      if(inv.stage>=3){ rec+=inv.recovered; statusHtml='<span class="badge b-green"><i class="ti ti-cash"></i> Paid \u00B7 posted</span>'; }
+      else if(inv.stage===2){ rec+=inv.recovered; statusHtml='<span class="badge b-purple"><i class="ti ti-clipboard-check"></i> Approved \u00B7 scheduling</span>'; }
+      else if(inv.stage===1){ rec+=inv.recovered; statusHtml='<span class="badge b-green"><i class="ti ti-arrow-right"></i> Fix accepted \u00B7 routing</span>'; }
+      else { statusHtml='<span class="badge b-green"><i class="ti ti-circle-check"></i> Resolved \u00B7 AP review</span>'; }
+      confHtml='<span class="conf" style="color:var(--green);">'+inv.conf+'%</span>';
+    } else if(cls==='fraud'){
+      need++;
+      statusHtml=(inv.stage>=1)?'<span class="badge b-green"><i class="ti ti-shield-check"></i> Verified \u00B7 cleared</span>':'<span class="badge b-amber"><i class="ti ti-alert-triangle"></i> Needs you \u00B7 fraud</span>';
+      confHtml='<span class="conf" style="color:var(--amber);">Low</span>';
+    } else {
+      need++;
+      statusHtml=(inv.stage>=1)?'<span class="badge b-purple"><i class="ti ti-send"></i> You sent \u00B7 awaiting vendor</span>':'<span class="badge b-amber"><i class="ti ti-user"></i> Needs you</span>';
+      confHtml='<span class="conf" style="color:var(--muted);">'+inv.conf+'%</span>';
+    }
+    var sel=(current===i)?' sel':'';
+    html2+='<div class="trow'+sel+'" onclick="openDetail('+i+')">'+
+      '<div><div class="v-name">'+inv.vendor+'</div><div class="v-sub">'+inv.id+'</div></div>'+
+      '<div class="exc">'+inv.exc+'</div>'+
+      '<div>'+statusHtml+'</div>'+
+      '<div>'+confHtml+'</div>'+
+      '<div class="chev"><i class="ti ti-chevron-right"></i></div></div>';
+  });
+  rowsEl.innerHTML=html2;
+  document.getElementById('s-total').textContent=INV.length;
+  document.getElementById('s-billy').textContent=billy;
+  document.getElementById('s-need').textContent=need;
+  document.getElementById('s-rec').textContent='$'+(rec>=1000?(rec/1000).toFixed(1)+'k':rec);
+    tnote.innerHTML='At <b>'+t+'%</b>, Billy resolves <b style="color:var(--green)">'+billy+'</b> of '+INV.length+' invoices autonomously; <b style="color:var(--amber)">'+need+'</b> are handed to you (low confidence, no contract, or a fraud signal). Drag to see the balance shift.';
+}
+
+// ---- Detail view state machine ----
+var dstate='';
+function openDetail(i){
+  current=i; dstate=(INV[i].scenario==='resolve')?'start':'needs-landing'; updateInbox();
+  document.getElementById('inboxCard').style.display='none';
+  document.getElementById('detailCard').style.display='block';
+  renderDetail();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function closeDetail(){
+  document.getElementById('detailCard').style.display='none';
+  document.getElementById('inboxCard').style.display='block';
+  current=null; updateInbox();
+}
+
+function docHtml(inv, editable){
+  var rows='';
+  rows+='<div class="doc-line"><span>Line items</span><span>see invoice</span></div>';
+  rows+='<div class="doc-line doc-tot"><b>Invoice total</b><span style="color:var(--red);font-weight:600;">$'+inv.orig.toLocaleString()+'</span></div>';
+  rows+='<div class="doc-line"><span>Linked '+inv.po+'</span><span>'+(inv.corrected?('$'+inv.corrected.toLocaleString()):'—')+'</span></div>';
+  return '<div class="doc-head"><b>'+inv.vendor+'</b><span>'+inv.id+'</span></div>'+rows;
+}
+
+function head(s,bg,c){ return '<div class="agent-head"><div class="b">B</div><div class="name">Billy · Exception Resolution</div><span class="agent-status" style="background:'+bg+';color:'+c+';">'+s+'</span></div>'; }
+function step(k,txt){ var ic,cl; if(k==='done'){ic='ti-circle-check';cl='var(--green)';}else if(k==='active'){ic='ti-loader';cl='var(--purple)';}else{ic='ti-circle';cl='#c9c9d4';} return '<div class="step" style="'+(k==='idle'?'opacity:.5;':'')+'"><i class="ti '+ic+'" style="color:'+cl+';"></i><span>'+txt+'</span></div>'; }
+
+function renderDetail(){
+  var inv=INV[current]; var t=parseInt(thresh.value,10); var cls=classify(inv,t);
+  document.getElementById('d-title').textContent=inv.id+' · '+inv.vendor;
+  document.getElementById('d-doc').innerHTML=docHtml(inv);
+  var banner=document.getElementById('d-banner'), btext=document.getElementById('d-btext'), pill=document.getElementById('d-pill'), panel=document.getElementById('d-panel');
+
+  function setBanner(bg,c,txt){ banner.style.background=bg;banner.style.color=c;btext.textContent=txt; }
+  function setPill(bg,c,txt){ pill.style.background=bg;pill.style.color=c;pill.textContent=txt; }
+
+  // FRAUD / NO-CONTRACT => escalated, now with real human actions
+  if(cls==='fraud' || cls==='needs'){
+    var isFraud=(cls==='fraud');
+
+    if(isFraud){
+      // ---- Fraud verification checklist ----
+      if(dstate==='fraud-verified'){
+        setBanner('#E4F5EC','#1d7a54','Bank change verified and approved — invoice released to normal flow.');
+        setPill('#E4F5EC','#1d7a54','Verified · cleared');
+        panel.innerHTML='<div class="empty"><i class="ti ti-shield-check" style="color:var(--green);"></i><p style="color:var(--ink);"><b>Bank change verified.</b><br>You confirmed the new details with the vendor out-of-band and recorded the check. The invoice returns to normal processing; the verification is logged to the audit trail.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button></div>';
+        return;
+      }
+      if(dstate==='fraud-frozen'){
+        setBanner('#FdF0D8','#8a5a00','Invoice frozen — flagged to your controller for investigation.');
+        setPill('#FdF0D8','#8a5a00','Frozen · escalated');
+        panel.innerHTML='<div class="empty"><i class="ti ti-lock" style="color:var(--amber);"></i><p style="color:var(--ink);"><b>Invoice frozen.</b><br>No payment can proceed. Your controller has been notified to investigate the bank-detail change.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button></div>';
+        return;
+      }
+      setBanner('#FdF0D8','#8a5a00','Fraud signal — verify the bank change before anything proceeds.');
+      setPill('#FdF0D8','#8a5a00','Needs you · fraud');
+      panel.innerHTML=head('flagged for review','#FdF0D8','#8a5a00')+
+        '<div class="msg msg-plain"><div class="msg-label" style="color:var(--ink);"><b>What I found</b></div>The vendor\u2019s bank details changed on this invoice \u2014 the top AP fraud vector. I did <b>not</b> act. Verify the change with the vendor through a known contact, then decide.</div>'+
+        '<div class="escalate" style="background:var(--amber-soft);"><div class="escalate-h"><i class="ti ti-checklist"></i> Verification checklist</div>'+
+          '<label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--amber);margin:6px 0;cursor:pointer;"><input type="checkbox" class="fraud-chk" onchange="fraudCheck()" style="margin-top:1px;"> Called the vendor on a <b>previously known</b> number (not one from this invoice)</label>'+
+          '<label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--amber);margin:6px 0;cursor:pointer;"><input type="checkbox" class="fraud-chk" onchange="fraudCheck()" style="margin-top:1px;"> Confirmed the new bank details match what the vendor states</label>'+
+          '<label style="display:flex;align-items:flex-start;gap:8px;font-size:11px;color:var(--amber);margin:6px 0;cursor:pointer;"><input type="checkbox" class="fraud-chk" onchange="fraudCheck()" style="margin-top:1px;"> Recorded who I spoke with and when</label>'+
+        '</div>'+
+        '<div class="role-note"><i class="ti ti-info-circle"></i> Fraud-signal cases are hard-gated \u2014 Billy never auto-resolves these.</div>'+
+        '<div class="actions"><button class="btn btn-primary" id="fraudApprove" disabled style="opacity:.5;" onclick="fraudApprove()">Approve bank change</button><button class="btn btn-ghost" onclick="fraudFreeze()">Freeze &amp; escalate</button></div>';
+      return;
+    }
+
+    // ---- No-contract: review / edit / send Billy's draft ----
+    if(dstate==='nc-sent'){
+      setBanner('#EFEBFB','#5B3FD6','Your message was sent to the vendor — Billy will track the reply.');
+      setPill('#EFEBFB','#5B3FD6','Awaiting vendor');
+      panel.innerHTML='<div class="empty"><i class="ti ti-send" style="color:var(--purple);"></i><p style="color:var(--ink);"><b>Sent by you.</b><br>Billy drafted it; you authorised the send. Billy now tracks the reply and will re-match the invoice when the vendor responds \u2014 back under its confidence bar next time.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button></div>';
+      return;
+    }
+    if(dstate==='nc-editing'){
+      setBanner('#EFEBFB','#5B3FD6','Editing Billy\u2019s draft before you send it.');
+      setPill('#EFEBFB','#5B3FD6','Editing draft');
+      panel.innerHTML=head('draft \u2014 yours to send','#EFEBFB','#5B3FD6')+
+        '<div class="reason"><textarea id="ncDraft" style="min-height:96px;">Hi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+' of about $'+inv.orig.toLocaleString()+'. We don\u2019t have a current contract on file to check this against \u2014 could you confirm the correct pricing and send a corrected invoice?</textarea></div>'+
+        '<div class="role-note"><i class="ti ti-pencil"></i> You are the sender \u2014 Billy prepared the draft, you own the message</div>'+
+        '<div class="actions"><button class="btn btn-primary" onclick="ncSend()">Send to vendor</button><button class="btn btn-ghost" onclick="showNeeds()">Cancel</button></div>';
+      return;
+    }
+    // default no-contract landing
+    setBanner('#FdF0D8','#8a5a00','Above the bar — Billy investigated and drafted, but didn\u2019t send.');
+    setPill('#FdF0D8','#8a5a00','Needs you');
+    panel.innerHTML=head('handed to a human','#FdF0D8','#8a5a00')+
+      '<div class="msg msg-plain"><div class="msg-label" style="color:var(--ink);"><b>What I found</b></div>A '+inv.exc.toLowerCase()+' of about $'+inv.orig.toLocaleString()+' against '+inv.po+'. There\u2019s no current contract on file, so I couldn\u2019t verify the correct price myself \u2014 I drafted a vendor query but left the send to you.</div>'+
+      '<div class="msg msg-purple"><div class="msg-label"><i class="ti ti-mail"></i> Draft Billy prepared \u2014 not sent</div>\u201CHi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+'. Could you confirm the correct pricing and send a corrected invoice?\u201D</div>'+
+      '<div class="role-note"><i class="ti ti-info-circle"></i> Lower the bar below '+inv.conf+'% to let Billy send drafts like this itself.</div>'+
+      '<div class="actions"><button class="btn btn-primary" onclick="ncSend()">Send Billy\u2019s draft</button><button class="btn btn-ghost" onclick="ncEdit()">Edit first</button><button class="btn btn-ghost" onclick="showNeeds()">Other action</button></div>';
+    return;
+  }
+
+  // RESOLVED path — stateful
+  if(dstate==='start'){
+    setBanner('#FdF0D8','#8a5a00','Exception detected — press Run Billy to resolve it.');
+    setPill('#FdF0D8','#8a5a00','Exception · '+inv.exc.toLowerCase());
+    panel.innerHTML='<div class="empty"><i class="ti ti-robot"></i><p>Billy can resolve this one autonomously (confidence '+inv.conf+'%). Press to watch.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="dRun()">Run Billy on this exception</button></div>';
+  } else if(dstate==='working'){
+    setBanner('#EFEBFB','#5B3FD6','Billy is working this exception — no action needed yet.');
+    setPill('#EFEBFB','#5B3FD6','Billy working…');
+    panel.innerHTML=head('in progress','#EFEBFB','#5B3FD6')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('active','Drafting correction request to the vendor…')+step('idle','Await reply, re-match, propose');
+  } else if(dstate==='sent'){
+    setBanner('#EFEBFB','#5B3FD6','Billy messaged the vendor and is awaiting a reply.');
+    panel.innerHTML=head('in progress','#EFEBFB','#5B3FD6')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('done','Drafted and sent correction to vendor')+step('active','Waiting on vendor reply — follows up in 2 days')+
+      '<div class="msg msg-purple" style="margin-top:2px;"><div class="msg-label"><i class="ti ti-mail"></i> Message Billy sent · just now</div>\u201CHi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+'. Per our terms and '+inv.po+', please confirm a corrected invoice.\u201D</div>'+
+      '<button class="btn btn-primary" style="flex:0 0 auto;align-self:flex-start;margin-top:2px;" onclick="dReply()">Simulate vendor reply</button>';
+  } else if(dstate==='proposed'){
+    setBanner('#EFEBFB','#5B3FD6','Billy resolved the exception and is awaiting your review.');
+    setPill('#E4F5EC','#1d7a54','Resolved · awaiting AP review');
+    panel.innerHTML=head('resolved · awaiting AP review','#E4F5EC','#1d7a54')+
+      '<div class="msg msg-plain"><div class="msg-label" style="color:var(--ink);"><b>What I found</b></div>The gap traces to '+inv.exc.toLowerCase()+' against '+inv.po+'. I confirmed the correction with the vendor.</div>'+
+      '<div class="msg msg-plain"><div class="msg-label"><i class="ti ti-corner-down-left"></i> Vendor replied</div>\u201CConfirmed \u2014 corrected invoice attached'+(inv.corrected?(' at $'+inv.corrected.toLocaleString()):'')+'. Apologies for the error.\u201D</div>'+
+      '<div class="propose"><div class="propose-h">Billy proposes</div><div class="propose-b">'+(inv.corrected?('Replace with corrected invoice \u00B7 new total <span class="g">$'+inv.corrected.toLocaleString()+'</span> \u00B7 matches '+inv.po):'Void the duplicate \u00B7 no payment due')+' \u00B7 recovered <span class="g">$'+inv.recovered.toLocaleString()+'</span></div></div>'+
+      '<div class="role-note"><i class="ti ti-user"></i> You accept the resolution \u00B7 spend approval still routes to the budget owner</div>'+
+      '<div class="actions"><button class="btn btn-primary" onclick="dAccept()">Accept resolution</button><button class="btn btn-ghost" onclick="dEdit()">Edit</button><button class="btn btn-ghost" onclick="dReject()">Reject</button></div>';
+  } else if(dstate==='editing'){
+    setBanner('#EFEBFB','#5B3FD6','Editing Billy\u2019s proposal before you accept it.');
+    document.getElementById('d-doc').innerHTML='<div class="doc-head"><b>'+inv.vendor+'</b><span>'+inv.id+'</span></div>'+
+      '<div class="doc-line"><span>Corrected total</span><input id="editVal" type="text" value="'+(inv.corrected||inv.orig).toLocaleString()+'"></div>'+
+      '<div class="doc-line doc-tot"><b>Matches '+inv.po+'</b><span style="color:var(--green);">on save</span></div>';
+    panel.innerHTML=head('editing proposal','#EFEBFB','#5B3FD6')+
+      '<div class="msg msg-plain">Adjust the corrected total if you disagree with Billy\u2019s figure. Saving keeps Billy\u2019s audit trail and records your override.</div>'+
+      '<div class="role-note"><i class="ti ti-pencil"></i> Your edit is logged alongside Billy\u2019s original proposal</div>'+
+      '<div class="actions"><button class="btn btn-primary" onclick="dSaveEdit()">Save &amp; accept</button><button class="btn btn-ghost" onclick="backToProposed()">Cancel</button></div>';
+  } else if(dstate==='rejecting'){
+    setBanner('#FdF0D8','#8a5a00','Rejecting Billy\u2019s proposal — tell Billy why so it learns.');
+    panel.innerHTML=head('rejecting','#FdF0D8','#8a5a00')+
+      '<div class="reason"><div class="reason-opts">'+
+        '<span class="chip" onclick="pickReason(this)">Figure looks wrong</span>'+
+        '<span class="chip" onclick="pickReason(this)">Need to call the vendor</span>'+
+        '<span class="chip" onclick="pickReason(this)">Wrong PO matched</span>'+
+        '<span class="chip" onclick="pickReason(this)">Handle manually</span>'+
+      '</div><textarea id="rejReason" placeholder="Add a note (optional) — this feeds back to improve Billy\u2019s suggestions"></textarea></div>'+
+      '<div class="role-note"><i class="ti ti-refresh"></i> Rejections train the confidence model for this vendor and exception type</div>'+
+      '<div class="actions"><button class="btn btn-primary" onclick="dConfirmReject()">Reject &amp; take over</button><button class="btn btn-ghost" onclick="backToProposed()">Cancel</button></div>';
+  } else if(dstate==='accepted'){
+    setBanner('#E4F5EC','#1d7a54','Resolution accepted \u2014 routing to the budget owner for spend approval.');
+    setPill('#E4F5EC','#1d7a54','Fix accepted \u00B7 routing');
+    panel.innerHTML=lifecycle(1,inv)+
+      '<div class="msg msg-plain" style="margin-top:4px;"><div class="msg-label" style="color:var(--ink);"><b>You accepted Billy\u2019s fix</b></div>The corrected invoice ($'+ (inv.corrected||inv.orig).toLocaleString() +') now enters the normal approval chain \u2014 exactly as any clean invoice would.</div>'+
+      '<div class="role-note"><i class="ti ti-arrow-right"></i> Next: '+inv.owner+' (budget owner) approves the spend</div>'+
+      '<div class="actions"><button class="btn btn-primary" onclick="dRoute()">Simulate spend approval</button></div>';
+  } else if(dstate==='approved'){
+    setBanner('#EFEBFB','#5B3FD6','Spend approved by the budget owner \u2014 scheduling payment.');
+    setPill('#EFEBFB','#5B3FD6','Approved \u00B7 scheduling');
+    panel.innerHTML=lifecycle(2,inv)+
+      '<div class="msg msg-plain" style="margin-top:4px;"><div class="msg-label" style="color:var(--ink);"><b>'+inv.owner+' approved</b></div>The budget owner authorised the corrected amount. Stampli schedules payment per your terms; Billy stays out of this step.</div>'+
+      '<div class="role-note"><i class="ti ti-calendar"></i> Payment scheduled \u00B7 net terms</div>'+
+      '<div class="actions"><button class="btn btn-primary" onclick="dPay()">Simulate payment run</button></div>';
+  } else if(dstate==='paid'){
+    setBanner('#E4F5EC','#1d7a54','Paid and synced to NetSuite \u2014 exception fully resolved end to end.');
+    setPill('#E4F5EC','#1d7a54','Paid \u00B7 posted');
+    panel.innerHTML=lifecycle(3,inv)+
+      '<div class="empty" style="height:auto;padding:20px 10px;">'+
+      '<i class="ti ti-circle-check" style="color:var(--green);"></i>'+
+      '<p style="color:var(--ink);"><b>Full lifecycle complete.</b><br>Billy resolved the exception \u00B7 you accepted the fix \u00B7 '+inv.owner+' approved the spend \u00B7 paid and posted to NetSuite. $'+inv.recovered.toLocaleString()+' recovered, and every step is on the invoice\u2019s audit trail.</p>'+
+      '<button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button>'+
+      '</div>';
+  } else if(dstate==='rejected'){
+    setBanner('#FdF0D8','#8a5a00','Proposal rejected · this invoice is now yours to resolve manually.');
+    setPill('#FdF0D8','#8a5a00','Manual · with you');
+    panel.innerHTML='<div class="empty"><i class="ti ti-user" style="color:var(--amber);"></i><p style="color:var(--ink);"><b>Taken over.</b><br>Billy\u2019s investigation stays attached, and your reason feeds back to improve its suggestions for '+inv.vendor+'.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button></div>';
+  }
+}
+
+function lifecycle(stage,inv){
+  var steps=[['Billy resolved','ti-robot'],['You accepted','ti-user-check'],[inv.owner+' approved','ti-clipboard-check'],['Paid & posted','ti-cash']];
+  var h='<div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">';
+  for(var i=0;i<4;i++){
+    var done=(i<=stage), active=(i===stage);
+    var col=done?'#5B3FD6':'#d3d1c7';
+    h+='<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">'+
+       '<div style="width:26px;height:26px;border-radius:50%;background:'+(done?'#EFEBFB':'#f4f4f8')+';display:flex;align-items:center;justify-content:center;"><i class="ti '+steps[i][1]+'" style="font-size:14px;color:'+col+';"></i></div>'+
+       '<span style="font-size:8.5px;color:'+(done?'#5B3FD6':'#9a9aa8')+';text-align:center;line-height:1.2;">'+steps[i][0]+'</span></div>';
+    if(i<3){ h+='<div style="flex:0 0 14px;height:1.5px;background:'+((i<stage)?'#5B3FD6':'#e0e0e8')+';margin-bottom:16px;"></div>'; }
+  }
+  h+='</div>';
+  return h;
+}
+function fraudCheck(){ var all=document.querySelectorAll('.fraud-chk'); var done=true; all.forEach(function(c){ if(!c.checked) done=false; }); var b=document.getElementById('fraudApprove'); if(b){ b.disabled=!done; b.style.opacity=done?'1':'.5'; } }
+function fraudApprove(){ if(current!==null){INV[current].stage=1;} dstate='fraud-verified'; renderDetail(); }
+function fraudFreeze(){ dstate='fraud-frozen'; renderDetail(); }
+function ncSend(){ if(current!==null){INV[current].stage=1;} dstate='nc-sent'; renderDetail(); }
+function ncEdit(){ dstate='nc-editing'; renderDetail(); }
+function showNeeds(){ dstate='needs-landing'; renderDetail(); }
+function dRun(){ dstate='working'; renderDetail(); setTimeout(function(){ dstate='sent'; renderDetail(); },1000); }
+function dReply(){ dstate='proposed'; renderDetail(); }
+function dAccept(){ if(current!==null){INV[current].stage=Math.max(INV[current].stage,1);} dstate='accepted'; renderDetail(); }
+function dEdit(){ dstate='editing'; renderDetail(); }
+function dSaveEdit(){ if(current!==null){INV[current].stage=Math.max(INV[current].stage,1);} dstate='accepted'; renderDetail(); }
+function dReject(){ dstate='rejecting'; renderDetail(); }
+function dConfirmReject(){ dstate='rejected'; renderDetail(); }
+function backToProposed(){ dstate='proposed'; renderDetail(); }
+function dRoute(){ if(current!==null){INV[current].stage=2;} dstate='approved'; renderDetail(); }
+function dPay(){ if(current!==null){INV[current].stage=3;} dstate='paid'; renderDetail(); }
+function pickReason(el){ var ta=document.getElementById('rejReason'); ta.value=el.textContent; }
+
+thresh.addEventListener('input', function(){ updateInbox(); if(current!==null && document.getElementById('detailCard').style.display!=='none'){ if(dstate==='start'||dstate==='') renderDetail(); } });
+
+updateInbox();
+</script>
+</body>
+</html>
