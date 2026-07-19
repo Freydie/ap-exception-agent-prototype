@@ -7,19 +7,28 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/tabler-icons/3.11.0/tabler-icons.min.css">
 <style>
   :root{
-    --purple:#5B3FD6; --purple-soft:#EFEBFB; --purple-line:#F6F3FD;
-    --ink:#1c1c28; --muted:#6b6b78; --faint:#9a9aa8; --line:#ececf2;
+    --blue:#2E7BE5; --blue-dark:#1B5FC0; --blue-soft:#EAF2FD; --blue-line:#F2F8FE;
+    --purple:#2E7BE5; --purple-soft:#EAF2FD; --purple-line:#F2F8FE;
+    --ink:#1c2b45; --muted:#5a6b82; --faint:#95a2b5; --line:#e4eaf2;
     --green:#1d7a54; --green-soft:#E4F5EC; --amber:#8a5a00; --amber-soft:#FdF0D8;
-    --red:#C0392B; --grad:linear-gradient(120deg,#2B6CE5,#5B3FD6 55%,#D6459B);
+    --red:#C0392B; --grad:linear-gradient(120deg,#3B6FE0,#7B4FD6 55%,#D6459B);
+    --gold:#E9A93B; --gold-soft:#FBF0DA;
   }
   *{box-sizing:border-box;}
-  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f4f4f8;color:var(--ink);-webkit-font-smoothing:antialiased;padding:24px 16px 60px;}
-  .wrap{max-width:900px;margin:0 auto;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#eef1f6;color:var(--ink);-webkit-font-smoothing:antialiased;padding:0 0 60px;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 16px;}
+  /* gradient header bar (Stampli signature) */
+  .appbar{background:var(--grad);padding:12px 20px;display:flex;align-items:center;gap:12px;margin-bottom:22px;}
+  .appbar .logo{width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;}
+  .appbar .wordmark{font-size:17px;font-weight:600;color:#fff;letter-spacing:-0.01em;}
+  .appbar .tag{margin-left:auto;font-size:11px;color:rgba(255,255,255,0.85);}
   .topbar{display:flex;align-items:center;gap:10px;margin-bottom:6px;}
   .logo{width:28px;height:28px;border-radius:7px;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:600;}
   .wordmark{font-size:18px;font-weight:600;letter-spacing:-0.01em;}
-  .subtitle{font-size:13px;color:var(--muted);margin:0 0 22px 38px;}
-  .card{background:#fff;border:0.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:16px;}
+  .subtitle{font-size:13px;color:var(--muted);margin:0 0 22px 0;}
+  .card{background:#fff;border:0.5px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px;box-shadow:0 1px 3px rgba(30,60,120,0.04);}
+  /* Billy bot mark */
+  .billy{width:24px;height:24px;border-radius:50%;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:13px;}
 
   /* ---- Inbox ---- */
   .inbox-head{display:flex;align-items:center;gap:9px;padding:12px 16px;border-bottom:0.5px solid var(--line);flex-wrap:wrap;}
@@ -76,7 +85,7 @@
   .doc-line input{width:78px;font-size:11px;padding:2px 5px;border:0.5px solid var(--purple);border-radius:4px;text-align:right;}
   .erp{margin-top:10px;font-size:10.5px;color:var(--faint);}
   .agent-head{display:flex;align-items:center;gap:7px;}
-  .agent-head .b{width:20px;height:20px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:600;}
+  .agent-head .b{width:22px;height:22px;border-radius:50%;background:var(--blue-soft);display:flex;align-items:center;justify-content:center;color:var(--blue);font-size:12px;}
   .agent-head .name{font-size:12px;font-weight:600;}
   .agent-status{margin-left:auto;font-size:10px;padding:2px 8px;border-radius:6px;}
   .step{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:11.5px;color:var(--muted);border-top:0.5px solid var(--line);}
@@ -107,16 +116,33 @@
   .reason-opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
   .chip{font-size:10.5px;padding:4px 9px;border:0.5px solid var(--line);border-radius:20px;cursor:pointer;background:#fff;color:var(--muted);}
   .chip:hover{border-color:var(--purple);color:var(--purple);}
+  /* chevron approver ribbon (Stampli signature) */
+  .ribbon{display:flex;margin:10px 0;}
+  .chev-step{position:relative;flex:1;padding:9px 12px 9px 22px;font-size:11px;line-height:1.25;background:#fff;border:1px solid var(--blue-soft);color:var(--blue);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);margin-left:-10px;}
+  .chev-step:first-child{margin-left:0;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);}
+  .chev-step.active{background:var(--gold);border-color:var(--gold);color:#fff;font-weight:600;}
+  .chev-step b{display:block;font-weight:600;}
+  /* pill buttons */
+  .pill{border-radius:20px;padding:8px 20px;font-size:12.5px;font-weight:600;cursor:pointer;border:1.5px solid var(--blue);}
+  .pill-ghost{background:#fff;color:var(--blue);}
+  .pill-primary{background:var(--blue);color:#fff;border-color:var(--blue);}
+  /* user chips */
+  .uchip{display:inline-flex;align-items:center;gap:5px;background:var(--blue);color:#fff;border-radius:16px;padding:4px 10px;font-size:11px;margin:2px;}
+  .uchip i{cursor:pointer;opacity:.8;}
 </style>
 </head>
 <body>
+<div class="appbar">
+  <div class="logo">S</div>
+  <div class="wordmark">stampli</div>
+  <span class="tag">Exception Resolution Agent · prototype</span>
+</div>
 <div class="wrap">
-  <div class="topbar"><div class="logo">S</div><div class="wordmark">stampli</div></div>
-  <p class="subtitle">Exception Resolution Agent — interactive prototype · Freydie Sinai</p>
+  <p class="subtitle">An autonomous exception-resolution capability, styled after Stampli · by Freydie Sinai</p>
 
   <!-- AUTONOMY CONTROL -->
   <div class="controls">
-    <div class="controls-head"><i class="ti ti-adjustments-alt" style="color:#5B3FD6;"></i> Billy's confidence bar</div>
+    <div class="controls-head"><i class="ti ti-adjustments-alt" style="color:#2E7BE5;"></i> Billy's confidence bar</div>
     <div class="controls-sub">This is the confidence Billy must clear before acting on its own. Raise it for more caution — Billy resolves fewer and hands more to you. Lower it to let Billy handle more. Watch the inbox update as you drag.</div>
     <div class="slider-row"><label>Confidence bar</label><input type="range" id="thresh" min="50" max="98" value="80" step="1"><span class="thresh-val" id="tval">80%</span></div>
     <div class="thresh-note" id="tnote"></div>
@@ -163,7 +189,7 @@
 <script>
 // ---- Data: the clerk's waiting invoices ----
 var INV = [
-  {id:'INV-40871', vendor:'Ridgeline Supply Co.', exc:'Price variance', conf:96, recovered:2400, orig:13300, corrected:10900, po:'PO-2214', owner:'M. Alvarez, Ops', scenario:'resolve', stage:0},
+  {id:'INV-1172', vendor:'Ridgeline Supply Co.', exc:'Price variance', conf:96, recovered:2400, orig:13300, corrected:10900, po:'PO-2214', owner:'M. Alvarez, Ops', scenario:'resolve', stage:0},
   {id:'INV-3310',  vendor:'Delta Parts',          exc:'Duplicate check',conf:99, recovered:5100, orig:5100,  corrected:0,     po:'PO-1180', owner:'M. Alvarez, Ops', scenario:'resolve', stage:0},
   {id:'INV-8801',  vendor:'Coastal Steel',        exc:'Qty mismatch',   conf:91, recovered:740,  orig:8940,  corrected:8200,  po:'PO-3021', owner:'J. Park, Facilities', scenario:'resolve', stage:0},
   {id:'INV-7745',  vendor:'Vertex Industrial',    exc:'Price variance', conf:62, recovered:0,    orig:6300,  corrected:0,     po:'PO-2980', scenario:'nocontract', stage:0},
@@ -243,7 +269,7 @@ function docHtml(inv, editable){
   return '<div class="doc-head"><b>'+inv.vendor+'</b><span>'+inv.id+'</span></div>'+rows;
 }
 
-function head(s,bg,c){ return '<div class="agent-head"><div class="b">B</div><div class="name">Billy · Exception Resolution</div><span class="agent-status" style="background:'+bg+';color:'+c+';">'+s+'</span></div>'; }
+function head(s,bg,c){ return '<div class="agent-head"><div class="b"><i class="ti ti-robot"></i></div><div class="name">Billy · Exception Resolution</div><span class="agent-status" style="background:'+bg+';color:'+c+';">'+s+'</span></div>'; }
 function step(k,txt){ var ic,cl; if(k==='done'){ic='ti-circle-check';cl='var(--green)';}else if(k==='active'){ic='ti-loader';cl='var(--purple)';}else{ic='ti-circle';cl='#c9c9d4';} return '<div class="step" style="'+(k==='idle'?'opacity:.5;':'')+'"><i class="ti '+ic+'" style="color:'+cl+';"></i><span>'+txt+'</span></div>'; }
 
 function renderDetail(){
@@ -289,15 +315,15 @@ function renderDetail(){
 
     // ---- No-contract: review / edit / send Billy's draft ----
     if(dstate==='nc-sent'){
-      setBanner('#EFEBFB','#5B3FD6','Your message was sent to the vendor — Billy will track the reply.');
-      setPill('#EFEBFB','#5B3FD6','Awaiting vendor');
+      setBanner('#EAF2FD','#2E7BE5','Your message was sent to the vendor — Billy will track the reply.');
+      setPill('#EAF2FD','#2E7BE5','Awaiting vendor');
       panel.innerHTML='<div class="empty"><i class="ti ti-send" style="color:var(--purple);"></i><p style="color:var(--ink);"><b>Sent by you.</b><br>Billy drafted it; you authorised the send. Billy now tracks the reply and will re-match the invoice when the vendor responds \u2014 back under its confidence bar next time.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button></div>';
       return;
     }
     if(dstate==='nc-editing'){
-      setBanner('#EFEBFB','#5B3FD6','Editing Billy\u2019s draft before you send it.');
-      setPill('#EFEBFB','#5B3FD6','Editing draft');
-      panel.innerHTML=head('draft \u2014 yours to send','#EFEBFB','#5B3FD6')+
+      setBanner('#EAF2FD','#2E7BE5','Editing Billy\u2019s draft before you send it.');
+      setPill('#EAF2FD','#2E7BE5','Editing draft');
+      panel.innerHTML=head('draft \u2014 yours to send','#EAF2FD','#2E7BE5')+
         '<div class="reason"><textarea id="ncDraft" style="min-height:96px;">Hi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+' of about $'+inv.orig.toLocaleString()+'. We don\u2019t have a current contract on file to check this against \u2014 could you confirm the correct pricing and send a corrected invoice?</textarea></div>'+
         '<div class="role-note"><i class="ti ti-pencil"></i> You are the sender \u2014 Billy prepared the draft, you own the message</div>'+
         '<div class="actions"><button class="btn btn-primary" onclick="ncSend()">Send to vendor</button><button class="btn btn-ghost" onclick="showNeeds()">Cancel</button></div>';
@@ -320,16 +346,16 @@ function renderDetail(){
     setPill('#FdF0D8','#8a5a00','Exception · '+inv.exc.toLowerCase());
     panel.innerHTML='<div class="empty"><i class="ti ti-robot"></i><p>Billy can resolve this one autonomously (confidence '+inv.conf+'%). Press to watch.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="dRun()">Run Billy on this exception</button></div>';
   } else if(dstate==='working'){
-    setBanner('#EFEBFB','#5B3FD6','Billy is working this exception — no action needed yet.');
-    setPill('#EFEBFB','#5B3FD6','Billy working…');
-    panel.innerHTML=head('in progress','#EFEBFB','#5B3FD6')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('active','Drafting correction request to the vendor…')+step('idle','Await reply, re-match, propose');
+    setBanner('#EAF2FD','#2E7BE5','Billy is working this exception — no action needed yet.');
+    setPill('#EAF2FD','#2E7BE5','Billy working…');
+    panel.innerHTML=head('in progress','#EAF2FD','#2E7BE5')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('active','Drafting correction request to the vendor…')+step('idle','Await reply, re-match, propose');
   } else if(dstate==='sent'){
-    setBanner('#EFEBFB','#5B3FD6','Billy messaged the vendor and is awaiting a reply.');
-    panel.innerHTML=head('in progress','#EFEBFB','#5B3FD6')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('done','Drafted and sent correction to vendor')+step('active','Waiting on vendor reply — follows up in 2 days')+
+    setBanner('#EAF2FD','#2E7BE5','Billy messaged the vendor and is awaiting a reply.');
+    panel.innerHTML=head('in progress','#EAF2FD','#2E7BE5')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('done','Drafted and sent correction to vendor')+step('active','Waiting on vendor reply — follows up in 2 days')+
       '<div class="msg msg-purple" style="margin-top:2px;"><div class="msg-label"><i class="ti ti-mail"></i> Message Billy sent · just now</div>\u201CHi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+'. Per our terms and '+inv.po+', please confirm a corrected invoice.\u201D</div>'+
       '<button class="btn btn-primary" style="flex:0 0 auto;align-self:flex-start;margin-top:2px;" onclick="dReply()">Simulate vendor reply</button>';
   } else if(dstate==='proposed'){
-    setBanner('#EFEBFB','#5B3FD6','Billy resolved the exception and is awaiting your review.');
+    setBanner('#EAF2FD','#2E7BE5','Billy resolved the exception and is awaiting your review.');
     setPill('#E4F5EC','#1d7a54','Resolved · awaiting AP review');
     panel.innerHTML=head('resolved · awaiting AP review','#E4F5EC','#1d7a54')+
       '<div class="msg msg-plain"><div class="msg-label" style="color:var(--ink);"><b>What I found</b></div>The gap traces to '+inv.exc.toLowerCase()+' against '+inv.po+'. I confirmed the correction with the vendor.</div>'+
@@ -338,11 +364,11 @@ function renderDetail(){
       '<div class="role-note"><i class="ti ti-user"></i> You accept the resolution \u00B7 spend approval still routes to the budget owner</div>'+
       '<div class="actions"><button class="btn btn-primary" onclick="dAccept()">Accept resolution</button><button class="btn btn-ghost" onclick="dEdit()">Edit</button><button class="btn btn-ghost" onclick="dReject()">Reject</button></div>';
   } else if(dstate==='editing'){
-    setBanner('#EFEBFB','#5B3FD6','Editing Billy\u2019s proposal before you accept it.');
+    setBanner('#EAF2FD','#2E7BE5','Editing Billy\u2019s proposal before you accept it.');
     document.getElementById('d-doc').innerHTML='<div class="doc-head"><b>'+inv.vendor+'</b><span>'+inv.id+'</span></div>'+
       '<div class="doc-line"><span>Corrected total</span><input id="editVal" type="text" value="'+(inv.corrected||inv.orig).toLocaleString()+'"></div>'+
       '<div class="doc-line doc-tot"><b>Matches '+inv.po+'</b><span style="color:var(--green);">on save</span></div>';
-    panel.innerHTML=head('editing proposal','#EFEBFB','#5B3FD6')+
+    panel.innerHTML=head('editing proposal','#EAF2FD','#2E7BE5')+
       '<div class="msg msg-plain">Adjust the corrected total if you disagree with Billy\u2019s figure. Saving keeps Billy\u2019s audit trail and records your override.</div>'+
       '<div class="role-note"><i class="ti ti-pencil"></i> Your edit is logged alongside Billy\u2019s original proposal</div>'+
       '<div class="actions"><button class="btn btn-primary" onclick="dSaveEdit()">Save &amp; accept</button><button class="btn btn-ghost" onclick="backToProposed()">Cancel</button></div>';
@@ -362,11 +388,12 @@ function renderDetail(){
     setPill('#E4F5EC','#1d7a54','Fix accepted \u00B7 routing');
     panel.innerHTML=lifecycle(1,inv)+
       '<div class="msg msg-plain" style="margin-top:4px;"><div class="msg-label" style="color:var(--ink);"><b>You accepted Billy\u2019s fix</b></div>The corrected invoice ($'+ (inv.corrected||inv.orig).toLocaleString() +') now enters the normal approval chain \u2014 exactly as any clean invoice would.</div>'+
+      '<div class="ribbon"><div class="chev-step active">1st approver<b>'+inv.owner+'</b></div><div class="chev-step">2nd approver<b>Controller</b></div><div class="chev-step">Payment<b>scheduled</b></div></div>'+
       '<div class="role-note"><i class="ti ti-arrow-right"></i> Next: '+inv.owner+' (budget owner) approves the spend</div>'+
       '<div class="actions"><button class="btn btn-primary" onclick="dRoute()">Simulate spend approval</button></div>';
   } else if(dstate==='approved'){
-    setBanner('#EFEBFB','#5B3FD6','Spend approved by the budget owner \u2014 scheduling payment.');
-    setPill('#EFEBFB','#5B3FD6','Approved \u00B7 scheduling');
+    setBanner('#EAF2FD','#2E7BE5','Spend approved by the budget owner \u2014 scheduling payment.');
+    setPill('#EAF2FD','#2E7BE5','Approved \u00B7 scheduling');
     panel.innerHTML=lifecycle(2,inv)+
       '<div class="msg msg-plain" style="margin-top:4px;"><div class="msg-label" style="color:var(--ink);"><b>'+inv.owner+' approved</b></div>The budget owner authorised the corrected amount. Stampli schedules payment per your terms; Billy stays out of this step.</div>'+
       '<div class="role-note"><i class="ti ti-calendar"></i> Payment scheduled \u00B7 net terms</div>'+
@@ -392,11 +419,11 @@ function lifecycle(stage,inv){
   var h='<div style="display:flex;align-items:center;gap:4px;margin-bottom:4px;">';
   for(var i=0;i<4;i++){
     var done=(i<=stage), active=(i===stage);
-    var col=done?'#5B3FD6':'#d3d1c7';
+    var col=done?'#2E7BE5':'#d3d1c7';
     h+='<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;">'+
-       '<div style="width:26px;height:26px;border-radius:50%;background:'+(done?'#EFEBFB':'#f4f4f8')+';display:flex;align-items:center;justify-content:center;"><i class="ti '+steps[i][1]+'" style="font-size:14px;color:'+col+';"></i></div>'+
-       '<span style="font-size:8.5px;color:'+(done?'#5B3FD6':'#9a9aa8')+';text-align:center;line-height:1.2;">'+steps[i][0]+'</span></div>';
-    if(i<3){ h+='<div style="flex:0 0 14px;height:1.5px;background:'+((i<stage)?'#5B3FD6':'#e0e0e8')+';margin-bottom:16px;"></div>'; }
+       '<div style="width:26px;height:26px;border-radius:50%;background:'+(done?'#EAF2FD':'#f4f4f8')+';display:flex;align-items:center;justify-content:center;"><i class="ti '+steps[i][1]+'" style="font-size:14px;color:'+col+';"></i></div>'+
+       '<span style="font-size:8.5px;color:'+(done?'#2E7BE5':'#9a9aa8')+';text-align:center;line-height:1.2;">'+steps[i][0]+'</span></div>';
+    if(i<3){ h+='<div style="flex:0 0 14px;height:1.5px;background:'+((i<stage)?'#2E7BE5':'#e0e0e8')+';margin-bottom:16px;"></div>'; }
   }
   h+='</div>';
   return h;
