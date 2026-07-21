@@ -143,7 +143,7 @@
   <!-- AUTONOMY CONTROL -->
   <div class="controls">
     <div class="controls-head"><i class="ti ti-adjustments-alt" style="color:#2E7BE5;"></i> Billy's confidence bar</div>
-    <div class="controls-sub">This is the confidence Billy must clear before acting on its own. Raise it for more caution — Billy resolves fewer and hands more to you. Lower it to let Billy handle more. Watch the inbox update as you drag.</div>
+    <div class="controls-sub">The score Billy must clear to resolve a case <b>on its own</b>. Above the bar, Billy resolves it automatically and you just accept. Below the bar, Billy still does the research but leaves the decision to you. Raise it for more caution (Billy resolves fewer); lower it to let Billy resolve more. Drag to watch the balance shift.</div>
     <div class="slider-row"><label>Confidence bar</label><input type="range" id="thresh" min="50" max="98" value="80" step="1"><span class="thresh-val" id="tval">80%</span></div>
     <div class="thresh-note" id="tnote"></div>
   </div>
@@ -315,9 +315,26 @@ function renderDetail(){
 
     // ---- No-contract: review / edit / send Billy's draft ----
     if(dstate==='nc-sent'){
-      setBanner('#EAF2FD','#2E7BE5','Your message was sent to the vendor — Billy will track the reply.');
+      setBanner('#EAF2FD','#2E7BE5','Your message was sent — Billy is now tracking the vendor reply.');
       setPill('#EAF2FD','#2E7BE5','Awaiting vendor');
-      panel.innerHTML='<div class="empty"><i class="ti ti-send" style="color:var(--purple);"></i><p style="color:var(--ink);"><b>Sent by you.</b><br>Billy drafted it; you authorised the send. Billy now tracks the reply and will re-match the invoice when the vendor responds \u2014 back under its confidence bar next time.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button></div>';
+      panel.innerHTML='<div class="empty"><i class="ti ti-send" style="color:var(--purple);"></i><p style="color:var(--ink);"><b>Sent by you.</b><br>Billy drafted it; you authorised the send. Billy now tracks the reply and follows up if the vendor goes quiet.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="ncReply()">Simulate vendor reply</button></div>';
+      return;
+    }
+    if(dstate==='nc-resolved'){
+      setBanner('#E4F5EC','#1d7a54','✓ Vendor replied — Billy re-matched and is now above your bar. Your accept.');
+      setPill('#E4F5EC','#1d7a54','Resolved by Billy · now 95%');
+      panel.innerHTML=head('back above the bar — awaiting your accept','#E4F5EC','#1d7a54')+
+        '<div class="msg msg-plain"><div class="msg-label"><i class="ti ti-corner-down-left"></i> Vendor replied</div>\u201CConfirmed \u2014 corrected invoice attached at $'+(inv.corrected||inv.orig).toLocaleString()+'. Apologies for the mix-up.\u201D</div>'+
+        '<div class="msg msg-plain"><div class="msg-label" style="color:var(--ink);"><b>What Billy did next</b></div>The reply gave a definitive price, so the case is no longer ambiguous. Billy re-matched it to '+inv.po+' \u2014 confidence is now high, so it\u2019s back above your bar with a proposed resolution.</div>'+
+        '<div class="propose"><div class="propose-h">Billy proposes</div><div class="propose-b">Replace with corrected invoice \u00B7 new total <span class="g">$'+(inv.corrected||inv.orig).toLocaleString()+'</span> \u00B7 matches '+inv.po+'</div></div>'+
+        '<div class="role-note"><i class="ti ti-info-circle"></i> You touched this twice \u2014 authorising the vendor contact, and accepting now. Billy did everything in between.</div>'+
+        '<div class="actions"><button class="btn btn-primary" onclick="ncAccept()">Accept resolution</button><button class="btn btn-ghost" onclick="closeDetail()">Back to my invoices</button></div>';
+      return;
+    }
+    if(dstate==='nc-accepted'){
+      setBanner('#E4F5EC','#1d7a54','Resolution accepted — routing to the budget owner for spend approval.');
+      setPill('#E4F5EC','#1d7a54','Fix accepted · routing');
+      panel.innerHTML='<div class="empty"><i class="ti ti-circle-check" style="color:var(--green);"></i><p style="color:var(--ink);"><b>Done — and it started below your bar.</b><br>Billy investigated, you authorised the vendor contact, Billy re-matched on the reply, and you accepted. The corrected invoice now enters normal approval \u2014 spend still routes to the budget owner.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="closeDetail()">Back to my invoices</button></div>';
       return;
     }
     if(dstate==='nc-editing'){
@@ -330,30 +347,29 @@ function renderDetail(){
       return;
     }
     // default no-contract landing
-    setBanner('#FdF0D8','#8a5a00','Above the bar — Billy investigated and drafted, but didn\u2019t send.');
-    setPill('#FdF0D8','#8a5a00','Needs you');
-    panel.innerHTML=head('handed to a human','#FdF0D8','#8a5a00')+
-      '<div class="msg msg-plain"><div class="msg-label" style="color:var(--ink);"><b>What I found</b></div>A '+inv.exc.toLowerCase()+' of about $'+inv.orig.toLocaleString()+' against '+inv.po+'. There\u2019s no current contract on file, so I couldn\u2019t verify the correct price myself \u2014 I drafted a vendor query but left the send to you.</div>'+
-      '<div class="msg msg-purple"><div class="msg-label"><i class="ti ti-mail"></i> Draft Billy prepared \u2014 not sent</div>\u201CHi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+'. Could you confirm the correct pricing and send a corrected invoice?\u201D</div>'+
-      '<div class="role-note"><i class="ti ti-info-circle"></i> Lower the bar below '+inv.conf+'% to let Billy send drafts like this itself.</div>'+
+    setBanner('#FdF0D8','#8a5a00','Below your confidence bar — Billy did the research but left the decision to you.');
+    setPill('#FdF0D8','#8a5a00','Your call');
+    panel.innerHTML=head('Billy investigated — your decision','#FdF0D8','#8a5a00')+
+      '<div class="msg msg-plain"><div class="msg-label" style="color:var(--ink);"><b>What I found</b></div>A '+inv.exc.toLowerCase()+' of about $'+inv.orig.toLocaleString()+' against '+inv.po+'. There\u2019s no current contract on file, so I wasn\u2019t confident enough to resolve this myself \u2014 I did the legwork and drafted a vendor query, but the call is yours.</div>'+
+      '<div class="msg msg-purple"><div class="msg-label"><i class="ti ti-mail"></i> Draft Billy prepared \u2014 waiting on your go-ahead</div>\u201CHi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+'. Could you confirm the correct pricing and send a corrected invoice?\u201D</div>'+
+      '<div class="role-note"><i class="ti ti-info-circle"></i> This one sat below your bar ('+inv.conf+'%). Lower the bar past it, and Billy would resolve cases like this on its own.</div>'+
       '<div class="actions"><button class="btn btn-primary" onclick="ncSend()">Send Billy\u2019s draft</button><button class="btn btn-ghost" onclick="ncEdit()">Edit first</button><button class="btn btn-ghost" onclick="showNeeds()">Other action</button></div>';
     return;
   }
 
   // RESOLVED path — stateful
   if(dstate==='start'){
-    setBanner('#FdF0D8','#8a5a00','Exception detected — press Run Billy to resolve it.');
-    setPill('#FdF0D8','#8a5a00','Exception · '+inv.exc.toLowerCase());
-    panel.innerHTML='<div class="empty"><i class="ti ti-robot"></i><p>Billy can resolve this one autonomously (confidence '+inv.conf+'%). Press to watch.</p><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="dRun()">Run Billy on this exception</button></div>';
+    setBanner('#E4F5EC','#1d7a54','✓ Above your confidence bar — Billy already resolved this on its own.');
+    setPill('#E4F5EC','#1d7a54','Resolved by Billy · '+inv.conf+'%');
+    panel.innerHTML='<div class="empty"><i class="ti ti-circle-check" style="color:var(--green);"></i><p style="color:var(--ink);"><b>Billy resolved this automatically.</b><br>It cleared your confidence bar ('+inv.conf+'%), so Billy investigated, messaged the vendor, and proposed a fix — with no action from you. You just review and accept.</p><div class="actions" style="justify-content:center;"><button class="btn btn-primary" style="flex:0 0 auto;padding:10px 18px;" onclick="dSkipToProposed()">See the resolution</button><button class="btn btn-ghost" style="flex:0 0 auto;padding:10px 18px;" onclick="dRun()">▶ Watch how Billy did it</button></div></div>';
   } else if(dstate==='working'){
     setBanner('#EAF2FD','#2E7BE5','Billy is working this exception — no action needed yet.');
     setPill('#EAF2FD','#2E7BE5','Billy working…');
     panel.innerHTML=head('in progress','#EAF2FD','#2E7BE5')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('active','Drafting correction request to the vendor…')+step('idle','Await reply, re-match, propose');
   } else if(dstate==='sent'){
-    setBanner('#EAF2FD','#2E7BE5','Billy messaged the vendor and is awaiting a reply.');
+    setBanner('#EAF2FD','#2E7BE5','Billy sent the correction and is awaiting the vendor reply…');
     panel.innerHTML=head('in progress','#EAF2FD','#2E7BE5')+step('done','Read invoice, '+inv.po+', and vendor contract')+step('done','Isolated the discrepancy')+step('done','Drafted and sent correction to vendor')+step('active','Waiting on vendor reply — follows up in 2 days')+
-      '<div class="msg msg-purple" style="margin-top:2px;"><div class="msg-label"><i class="ti ti-mail"></i> Message Billy sent · just now</div>\u201CHi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+'. Per our terms and '+inv.po+', please confirm a corrected invoice.\u201D</div>'+
-      '<button class="btn btn-primary" style="flex:0 0 auto;align-self:flex-start;margin-top:2px;" onclick="dReply()">Simulate vendor reply</button>';
+      '<div class="msg msg-purple" style="margin-top:2px;"><div class="msg-label"><i class="ti ti-mail"></i> Message Billy sent · just now</div>\u201CHi '+inv.vendor.split(' ')[0]+' \u2014 '+inv.id+' shows a '+inv.exc.toLowerCase()+'. Per our terms and '+inv.po+', please confirm a corrected invoice.\u201D</div>';
   } else if(dstate==='proposed'){
     setBanner('#EAF2FD','#2E7BE5','Billy resolved the exception and is awaiting your review.');
     setPill('#E4F5EC','#1d7a54','Resolved · awaiting AP review');
@@ -432,9 +448,12 @@ function fraudCheck(){ var all=document.querySelectorAll('.fraud-chk'); var done
 function fraudApprove(){ if(current!==null){INV[current].stage=1;} dstate='fraud-verified'; renderDetail(); }
 function fraudFreeze(){ dstate='fraud-frozen'; renderDetail(); }
 function ncSend(){ if(current!==null){INV[current].stage=1;} dstate='nc-sent'; renderDetail(); }
+function ncReply(){ dstate='nc-resolved'; renderDetail(); }
+function ncAccept(){ if(current!==null){INV[current].stage=Math.max(INV[current].stage,1);} dstate='nc-accepted'; renderDetail(); }
 function ncEdit(){ dstate='nc-editing'; renderDetail(); }
 function showNeeds(){ dstate='needs-landing'; renderDetail(); }
-function dRun(){ dstate='working'; renderDetail(); setTimeout(function(){ dstate='sent'; renderDetail(); },1000); }
+function dRun(){ dstate='working'; renderDetail(); setTimeout(function(){ dstate='sent'; renderDetail(); setTimeout(function(){ if(dstate==='sent'){ dstate='proposed'; renderDetail(); } },1400); },1000); }
+function dSkipToProposed(){ dstate='proposed'; renderDetail(); }
 function dReply(){ dstate='proposed'; renderDetail(); }
 function dAccept(){ if(current!==null){INV[current].stage=Math.max(INV[current].stage,1);} dstate='accepted'; renderDetail(); }
 function dEdit(){ dstate='editing'; renderDetail(); }
